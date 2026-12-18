@@ -1,258 +1,305 @@
-/* AG CraftNode download site — README fetch + render */
+const LANGUAGE_STORAGE_KEY = "craftnode-language-v2";
+const THEME_STORAGE_KEY = "craftnode-theme-v2";
 
-const FALLBACK_README = `# AG CraftNode
-
-AG CraftNode is a local Minecraft server manager for creating, configuring, and running server instances from a desktop app.
-
-## Features
-- Create and manage multiple local Minecraft servers
-- Install and configure Java-based server versions
-- Start, stop, and monitor server state
-- Manage plugins, server config, and tunnel setup
-- Use themed desktop UI and local asset branding
-
-## Run locally
-
-From the project root:
-
-\`\`\`bash
-python main.py
-\`\`\`
-
-If you are using the project virtual environment:
-
-\`\`\`bash
-.venv\\Scripts\\python.exe main.py
-\`\`\`
-
-## Project structure
-
-- \`main.py\` – application entry point
-- \`app/\` – modular configuration and theme helpers
-- \`assets/\` – app branding assets, including \`icon.ico\`
-- \`servers/\` – server data and world folders
-- \`java/\` – bundled Java runtimes
-
-## Notes
-- The app icon and window icon are loaded from \`assets/icon.ico\`.
-- This project is currently versioned as \`v0.0.1\`.
-`;
-
-/* ---------- helpers ---------- */
-
-function esc(s) {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
-
-function inlineCode(s) {
-  return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
-}
-
-/* ---------- markdown parsing ---------- */
-
-function parseReadme(md) {
-  const sections = [];
-  let current = null;
-  let inCode = false;
-  let codeLines = [];
-  let codeLang = "";
-
-  for (const line of md.split(/\r?\n/)) {
-    const h2 = line.match(/^##\s+(.*)/);
-    if (h2 && !inCode) {
-      current = { title: h2[1].trim(), blocks: [] };
-      sections.push(current);
-      continue;
-    }
-    if (!current) continue;
-
-    const fence = line.match(/^```(\w*)\s*$/);
-    if (fence) {
-      if (inCode) {
-        current.blocks.push({ type: "code", lang: codeLang, text: codeLines.join("\n") });
-        inCode = false;
-        codeLines = [];
-      } else {
-        inCode = true;
-        codeLang = fence[1];
-        codeLines = [];
-      }
-      continue;
-    }
-    if (inCode) { codeLines.push(line); continue; }
-
-    if (/^-\s+/.test(line)) {
-      current.blocks.push({ type: "li", text: line.replace(/^-\s+/, "").trim() });
-    } else if (line.trim() === "") {
-      current.blocks.push({ type: "break" });
-    } else {
-      const last = current.blocks[current.blocks.length - 1];
-      if (last && last.type === "p") last.text += " " + line.trim();
-      else current.blocks.push({ type: "p", text: line.trim() });
-    }
+const translations = {
+  ur: {
+    pageTitle: "AG CraftNode — آپ کا PC، آپ کا Minecraft سرور",
+    pageDescription: "AG CraftNode کے ساتھ اپنے Windows PC پر Minecraft سرور بنائیں اور چلائیں۔",
+    navLabel: "مرکزی نیویگیشن",
+    brandHome: "AG CraftNode — صفحہ اول",
+    releaseFacts: "ریلیز کی تفصیلات",
+    navOverview: "جائزہ",
+    navFeatures: "خصوصیات",
+    navHow: "طریقۂ کار",
+    navDownloads: "ڈاؤن لوڈ",
+    navFaq: "سوالات",
+    navDownloadCta: "ڈاؤن لوڈ",
+    languageLabel: "زبان",
+    themeLabel: "تھیم",
+    menuOpen: "مینو کھولیں",
+    menuClose: "مینو بند کریں",
+    announcement: "AG CraftNode v0.0.2 اب دستیاب ہے",
+    sloganFirst: "آپ کا PC۔ آپ کا سرور۔",
+    sloganSecond: "آپ کی Minecraft دنیا۔",
+    heroDescription: "اپنے Windows PC پر ایک طاقتور ڈیسک ٹاپ ایپ سے Minecraft سرور بنائیں، ترتیب دیں اور منظم کریں۔",
+    downloadWindows: "Windows کے لیے ڈاؤن لوڈ",
+    exploreFeatures: "خصوصیات دیکھیں",
+    latestRelease: "تازہ ترین ریلیز",
+    supportedPlatform: "معاون پلیٹ فارم",
+    installerType: "Windows انسٹالر",
+    landscapeAlt: "غروبِ آفتاب میں بلاکس سے بنی Minecraft طرز کی وادی",
+    artCaption: "آپ کی دنیا، آپ کے کمپیوٹر پر",
+    artTag: "آپ کا اپنا مقامی سرور",
+    featuresEyebrow: "طاقتور، مگر آسان",
+    featuresTitle: "آپ کے سرور کے لیے سب کچھ",
+    featuresIntro: "اپنے مقامی Minecraft سرور کا سیٹ اپ اور روزمرہ انتظام ایک جگہ سے کریں۔",
+    featureCategoryServer: "سرور مینجمنٹ",
+    featureCategoryRuntime: "رن ٹائم",
+    featureCategoryControl: "کنٹرول",
+    featureCategoryConsole: "نگرانی",
+    featureCategoryTools: "ٹولز",
+    featureCategoryInterface: "انٹرفیس",
+    featureServersTitle: "متعدد سرورز، ایک جگہ",
+    featureServersText: "کئی مقامی Minecraft سرور بنائیں اور انہیں ایک ہی ایپ سے منظم کریں۔",
+    featureJavaTitle: "Java خودکار طور پر",
+    featureJavaText: "ایپ پہلی بار چلنے پر درکار Java رن ٹائم ڈاؤن لوڈ کرتی ہے۔",
+    featureControlsTitle: "سادہ سرور کنٹرول",
+    featureControlsText: "سرور شروع کریں، روکیں اور اس کی موجودہ حالت دیکھیں۔",
+    featureConsoleTitle: "کنسول اور اسٹیٹس",
+    featureConsoleText: "سرور کے چلنے کی حالت مانیٹر کریں اور کنسول آؤٹ پٹ دیکھیں۔",
+    featurePluginsTitle: "Plugins اور tunnels",
+    featurePluginsText: "Plugins، server settings اور supported tunnel سیٹ اپ سنبھالیں۔",
+    featureUiTitle: "آپ کے انداز کا انٹرفیس",
+    featureUiText: "واضح، تھیم والے ڈیسک ٹاپ انٹرفیس سے اپنے سرورز چلائیں۔",
+    howEyebrow: "چند آسان مراحل",
+    howTitle: "اپنا سرور چلانا شروع کریں",
+    stepOneTitle: "AG CraftNode ڈاؤن لوڈ کریں",
+    stepOneText: "Windows انسٹالر اپنے کمپیوٹر پر حاصل کریں۔",
+    stepTwoTitle: "Windows پر انسٹال کریں",
+    stepTwoText: "انسٹالر چلائیں اور ایپ کھولیں۔",
+    stepThreeTitle: "سرور ترتیب دیں",
+    stepThreeText: "ایپ میں سرور بنائیں اور دستیاب settings منتخب کریں۔",
+    stepFourTitle: "چلائیں اور کھیلیں",
+    stepFourText: "سرور شروع کریں؛ کھیلتے وقت آپ کا PC آن رہنا چاہیے۔",
+    downloadEyebrow: "AG CraftNode v0.0.2",
+    downloadsTitle: "ڈاؤن لوڈ سینٹر",
+    downloadsIntro: "اپنے Windows PC کے لیے تازہ ترین ریلیز حاصل کریں۔",
+    productName: "AG CraftNode",
+    releaseSummary: "اپنے کمپیوٹر پر مقامی Minecraft سرور بنائیں، ترتیب دیں اور چلائیں۔",
+    platformLabel: "پلیٹ فارم",
+    packageLabel: "پیکیج",
+    filenameLabel: "فائل",
+    previousReleases: "پچھلی ریلیز",
+    downloadRelease: "ریلیز ڈاؤن لوڈ کریں",
+    requirementsEyebrow: "ضروری معلومات",
+    requirementsTitle: "سسٹم کی ضروریات",
+    osLabel: "آپریٹنگ سسٹم",
+    javaLabel: "Java",
+    javaRequirement: "ایپ خودکار طور پر سنبھالتی ہے",
+    networkLabel: "نیٹ ورک",
+    networkRequirement: "ابتدائی ڈاؤن لوڈ اور سرور کنکشن کے لیے",
+    requirementsNote: "CPU، میموری اور اسٹوریج کی کم از کم تفصیلات شائع نہیں کی گئیں۔",
+    faqEyebrow: "مدد",
+    faqTitle: "اکثر پوچھے جانے والے سوالات",
+    finalEyebrow: "اگلی دنیا آپ کی منتظر ہے",
+    finalTitle: "آپ کا Minecraft سرور، آپ کے اپنے PC پر۔",
+    finalText: "AG CraftNode v0.0.2 کے ساتھ اپنا مقامی سرور شروع کریں۔",
+    downloadLatest: "AG CraftNode v0.0.2 ڈاؤن لوڈ کریں",
+    footerNote: "AG CraftNode، مقامی Minecraft سرور مینیجر۔ Mojang یا Microsoft سے وابستہ نہیں۔",
+    githubLink: "GitHub پر مزید",
+    themeDark: "تاریک",
+    themeLight: "روشن",
+    themeDarkLegacy: "تاریک کلاسک",
+    themeLightLegacy: "روشن کلاسک"
+  },
+  en: {
+    pageTitle: "AG CraftNode — Your PC, Your Minecraft Server",
+    pageDescription: "Create and run a Minecraft server on your Windows PC with AG CraftNode.",
+    navLabel: "Main navigation",
+    brandHome: "AG CraftNode — Home",
+    releaseFacts: "Release details",
+    navOverview: "Overview",
+    navFeatures: "Features",
+    navHow: "How it works",
+    navDownloads: "Downloads",
+    navFaq: "FAQ",
+    navDownloadCta: "Download",
+    languageLabel: "Language",
+    themeLabel: "Theme",
+    menuOpen: "Open menu",
+    menuClose: "Close menu",
+    announcement: "AG CraftNode v0.0.2 is now available",
+    sloganFirst: "Your PC. Your Server.",
+    sloganSecond: "Your Minecraft World.",
+    heroDescription: "Create, configure, and manage your own Minecraft servers directly from your Windows PC through one powerful desktop application.",
+    downloadWindows: "Download for Windows",
+    exploreFeatures: "Explore Features",
+    latestRelease: "Latest release",
+    supportedPlatform: "Supported platform",
+    installerType: "Windows installer",
+    landscapeAlt: "Decorative block-built Minecraft-style valley at sunset",
+    artCaption: "Your world, on your PC",
+    artTag: "Your own local server",
+    featuresEyebrow: "Capable, without the complexity",
+    featuresTitle: "Everything your server needs",
+    featuresIntro: "Set up and manage your local Minecraft servers from one desktop application.",
+    featureCategoryServer: "SERVER MANAGEMENT",
+    featureCategoryRuntime: "RUNTIME",
+    featureCategoryControl: "CONTROL",
+    featureCategoryConsole: "MONITORING",
+    featureCategoryTools: "TOOLS",
+    featureCategoryInterface: "INTERFACE",
+    featureServersTitle: "Multiple servers, one place",
+    featureServersText: "Create and manage multiple local Minecraft servers from a single application.",
+    featureJavaTitle: "Java handled for you",
+    featureJavaText: "The app downloads the required Java runtime when it is first run.",
+    featureControlsTitle: "Straightforward controls",
+    featureControlsText: "Start, stop, and check the current state of your server.",
+    featureConsoleTitle: "Console and status",
+    featureConsoleText: "Monitor server state and view its console output.",
+    featurePluginsTitle: "Plugins and tunnels",
+    featurePluginsText: "Manage plugins, server settings, and supported tunnel setup.",
+    featureUiTitle: "A considered interface",
+    featureUiText: "Work with your servers through a clear, themed desktop interface.",
+    howEyebrow: "A straightforward setup",
+    howTitle: "Get your server running",
+    stepOneTitle: "Download AG CraftNode",
+    stepOneText: "Get the Windows installer for your PC.",
+    stepTwoTitle: "Install on Windows",
+    stepTwoText: "Run the installer and open the application.",
+    stepThreeTitle: "Configure your server",
+    stepThreeText: "Create a server in the app and choose from its available settings.",
+    stepFourTitle: "Launch and play",
+    stepFourText: "Start the server. Your PC needs to stay on while you play.",
+    downloadEyebrow: "AG CraftNode v0.0.2",
+    downloadsTitle: "Download center",
+    downloadsIntro: "Get the latest release for your Windows PC.",
+    productName: "AG CraftNode",
+    releaseSummary: "Create, configure, and run a local Minecraft server on your PC.",
+    platformLabel: "Platform",
+    packageLabel: "Package",
+    filenameLabel: "File",
+    previousReleases: "Previous releases",
+    downloadRelease: "Download release",
+    requirementsEyebrow: "Before you install",
+    requirementsTitle: "System requirements",
+    osLabel: "Operating system",
+    javaLabel: "Java",
+    javaRequirement: "Managed by the application",
+    networkLabel: "Network",
+    networkRequirement: "For initial downloads and server connections",
+    requirementsNote: "Minimum CPU, memory, and storage requirements have not been published.",
+    faqEyebrow: "Support",
+    faqTitle: "Frequently asked questions",
+    finalEyebrow: "Your next world is waiting",
+    finalTitle: "Your Minecraft server, on your PC.",
+    finalText: "Start a local server with AG CraftNode v0.0.2.",
+    downloadLatest: "Download AG CraftNode v0.0.2",
+    footerNote: "AG CraftNode is a local Minecraft server manager. Not affiliated with Mojang or Microsoft.",
+    githubLink: "Find us on GitHub",
+    themeDark: "Dark",
+    themeLight: "Light",
+    themeDarkLegacy: "Dark Legacy",
+    themeLightLegacy: "Light Legacy"
   }
-  if (inCode && current) current.blocks.push({ type: "code", lang: codeLang, text: codeLines.join("\n") });
-  return sections;
-}
+};
 
-function findSection(sections, name) {
-  return sections.find(s => s.title.toLowerCase() === name.toLowerCase());
-}
+const faqContent = {
+  ur: [
+    ["AG CraftNode کیا ہے؟", "Windows ڈیسک ٹاپ ایپ جس سے آپ اپنے کمپیوٹر پر مقامی Minecraft سرور بناتے اور منظم کرتے ہیں۔"],
+    ["کیا Java پہلے سے انسٹال ہونا ضروری ہے؟", "نہیں۔ ایپ پہلی بار چلنے پر درکار Java رن ٹائم خود ڈاؤن لوڈ کرتی ہے۔"],
+    ["کیا میرا کمپیوٹر آن رہنا چاہیے؟", "جی ہاں۔ سرور آپ کے PC پر چلتا ہے، اس لیے کھیل کے دوران اسے آن رکھیں۔"],
+    ["کیا دوست میرے سرور سے جڑ سکتے ہیں؟", "نیٹ ورک کے مطابق router کی ترتیب یا supported tunnel درکار ہو سکتا ہے۔"],
+    ["کون سا Windows ورژن درکار ہے؟", "یہ installer Windows 10 اور Windows 11 کے لیے درج ہے۔"],
+    ["کون سے Minecraft سرور ورژن دستیاب ہیں؟", "دستیاب اختیارات ایپ کے اندر دیکھیں؛ ویب سائٹ کوئی مخصوص فہرست شائع نہیں کرتی۔"]
+  ],
+  en: [
+    ["What is AG CraftNode?", "A Windows desktop app for creating and managing local Minecraft servers on your own PC."],
+    ["Do I need to install Java first?", "No. The app downloads the required Java runtime when it is first run."],
+    ["Does my PC need to stay on?", "Yes. The server runs on your PC, so keep it on while you play."],
+    ["Can friends connect to my server?", "Depending on your network, remote access may need router configuration or a supported tunnel."],
+    ["Which Windows versions are supported?", "This installer is listed for Windows 10 and Windows 11."],
+    ["Which Minecraft server versions are available?", "Check the options in the app; the website does not publish a specific compatibility list."]
+  ]
+};
 
-/* ---------- section renderers ---------- */
+const storedLanguage = localStorage.getItem("craftnode-language-v2");
+const storedTheme = localStorage.getItem("craftnode-theme-v2");
+let currentLanguage = storedLanguage === "en" ? "en" : "ur";
+let currentTheme = ["dark", "light", "dark-legacy", "light-legacy"].includes(storedTheme) ? storedTheme : "dark";
 
-const FEATURE_ICONS = [
-  [/java/i, { icon: "☕", title: "Java Made Easy" }],
-  [/start|stop|monitor/i, { icon: "⏯️", title: "Start · Stop · Monitor" }],
-  [/plugin|tunnel/i, { icon: "🔌", title: "Plugins & Tunnels" }],
-  [/create|manage/i, { icon: "🖥️", title: "Multi-Server Manager" }],
-  [/ui|branding/i, { icon: "🎨", title: "Themed Desktop UI" }],
-];
+function applyLanguage(language, persist = false) {
+  currentLanguage = language;
+  const copy = translations[language];
+  const root = document.documentElement;
+  root.lang = language;
+  root.dir = language === "ur" ? "rtl" : "ltr";
+  document.title = copy.pageTitle;
+  document.getElementById("page-description").content = copy.pageDescription;
+  document.querySelector(".nav").setAttribute("aria-label", copy.navLabel);
+  document.getElementById("language-select").value = language;
+  document.getElementById("theme-select").setAttribute("aria-label", copy.themeLabel);
+  document.getElementById("language-select").setAttribute("aria-label", copy.languageLabel);
+  const menuToggle = document.querySelector("#menu-toggle");
+  menuToggle.setAttribute("aria-label", menuToggle.getAttribute("aria-expanded") === "true" ? copy.menuClose : copy.menuOpen);
 
-function renderFeatures(section, chipEl) {
-  const grid = document.getElementById("features-grid");
-  const items = section.blocks.filter(b => b.type === "li");
-  grid.innerHTML = items.map(item => {
-    const match = FEATURE_ICONS.find(([re]) => re.test(item.text));
-    const meta = match ? match[1] : { icon: "⛏️", title: "Feature" };
-    return `<article class="feature-card">
-      <span class="feature-icon">${meta.icon}</span>
-      <strong>${esc(meta.title)}</strong>
-      <p>${inlineCode(item.text)}</p>
-    </article>`;
-  }).join("");
-  chipEl.textContent = "Loaded live from README.md";
-  chipEl.classList.add("ok");
-}
-
-function renderRunLocally(section, chipEl) {
-  const box = document.getElementById("runlocally-content");
-  box.innerHTML = section.blocks
-    .filter(b => b.type === "p" || b.type === "code")
-    .map(b => b.type === "code"
-      ? `<pre class="code-block"><code>${esc(b.text)}</code></pre>`
-      : `<p class="run-para">${esc(b.text)}</p>`)
-    .join("");
-  chipEl.textContent = "Loaded live from README.md";
-  chipEl.classList.add("ok");
-}
-
-function renderProject(section, chipEl) {
-  const box = document.getElementById("projectstructure-content");
-  const items = section.blocks.filter(b => b.type === "li");
-  box.innerHTML = items.map(item => {
-    const m = item.text.match(/^`?([^`–]+)`?\s*[–-]\s*(.*)$/);
-    const path = m ? m[1].trim() : item.text;
-    const desc = m ? m[2].trim() : "";
-    return `<div class="project-entry">
-      <span class="project-path">${esc(path)}</span>
-      <span class="project-desc">${inlineCode(desc)}</span>
-    </div>`;
-  }).join("");
-  chipEl.textContent = "Loaded live from README.md";
-  chipEl.classList.add("ok");
-}
-
-function renderNotes(section, chipEl) {
-  const box = document.getElementById("notes-content");
-  const items = section.blocks.filter(b => b.type === "li");
-  box.innerHTML = items.map(item => `<li>${inlineCode(item.text)}</li>`).join("");
-  chipEl.textContent = "Loaded live from README.md";
-  chipEl.classList.add("ok");
-}
-
-function renderGeneric(section) {
-  const main = document.querySelector("main");
-  const sec = document.createElement("section");
-  sec.className = "section";
-  sec.innerHTML = `<div class="section-head"><h2>${esc(section.title)}</h2></div>
-    <div class="notes-list"></div>`;
-  const list = sec.querySelector(".notes-list");
-  section.blocks.forEach(b => {
-    if (b.type === "li") list.insertAdjacentHTML("beforeend", `<li>${inlineCode(b.text)}</li>`);
-    else if (b.type === "code") sec.insertAdjacentHTML("beforeend", `<pre class="code-block"><code>${esc(b.text)}</code></pre>`);
-    else if (b.type === "p") sec.insertAdjacentHTML("beforeend", `<p class="run-para">${esc(b.text)}</p>`);
+  document.querySelectorAll("[data-i18n]").forEach(element => {
+    const key = element.dataset.i18n;
+    if (Object.prototype.hasOwnProperty.call(copy, key)) element.textContent = copy[key];
   });
-  main.appendChild(sec);
+  document.querySelectorAll("[data-i18n-alt]").forEach(element => {
+    const key = element.dataset.i18nAlt;
+    if (Object.prototype.hasOwnProperty.call(copy, key)) element.alt = copy[key];
+  });
+  document.querySelectorAll("[data-i18n-aria]").forEach(element => {
+    const key = element.dataset.i18nAria;
+    if (Object.prototype.hasOwnProperty.call(copy, key)) element.setAttribute("aria-label", copy[key]);
+  });
+  document.querySelectorAll("#theme-select option").forEach(option => {
+    const key = {
+      dark: "themeDark",
+      light: "themeLight",
+      "dark-legacy": "themeDarkLegacy",
+      "light-legacy": "themeLightLegacy"
+    }[option.value];
+    option.textContent = copy[key];
+  });
+  renderFaq();
+  if (persist) localStorage.setItem("craftnode-language-v2", language);
 }
 
-/* ---------- fetch + fallback ---------- */
+function applyTheme(theme, persist = false) {
+  currentTheme = theme;
+  document.documentElement.dataset.theme = theme;
+  document.getElementById("theme-select").value = theme;
+  document.querySelector('meta[name="theme-color"]').content = theme.startsWith("light") ? "#f4f6f2" : "#101210";
+  if (persist) localStorage.setItem("craftnode-theme-v2", theme);
+}
 
-function renderReadme(md, live) {
-  const sections = parseReadme(md);
-  const status = document.getElementById("fetch-status");
-  const routes = [
-    ["Features", renderFeatures, "src-features"],
-    ["Run locally", renderRunLocally, "src-runlocally"],
-    ["Project structure", renderProject, "src-projectstructure"],
-    ["Notes", renderNotes, "src-notes"],
-  ];
+function renderFaq() {
+  const list = document.getElementById("faq-list");
+  const fragment = document.createDocumentFragment();
 
-  let rendered = 0;
-  for (const [name, fn, chipId] of routes) {
-    const chip = document.getElementById(chipId);
-    const sec = findSection(sections, name);
-    if (sec) { fn(sec, chip); rendered++; }
-    else chip.textContent = "Section not found in README.md";
-  }
-
-  sections.forEach(sec => {
-    if (!routes.some(([name]) => name.toLowerCase() === sec.title.toLowerCase())) renderGeneric(sec);
+  faqContent[currentLanguage].forEach(([question, answer]) => {
+    const item = document.createElement("details");
+    item.className = "faq-item";
+    const summary = document.createElement("summary");
+    summary.textContent = question;
+    const response = document.createElement("p");
+    response.className = "faq-answer";
+    response.textContent = answer;
+    item.append(summary, response);
+    fragment.append(item);
   });
 
-  if (live) {
-    status.textContent = `✔ ${rendered} section${rendered === 1 ? "" : "s"} fetched live from README.md`;
-    status.classList.add("ok");
-  } else {
-    status.textContent = "⚡ fetch unavailable here — showing embedded README copy (host the site over HTTP for live fetch)";
-    status.classList.add("fallback");
-    document.querySelectorAll(".section-src").forEach(el => {
-      if (el.classList.contains("ok")) {
-        el.textContent = "Embedded README copy";
-        el.classList.remove("ok");
-        el.classList.add("fallback");
-      }
-    });
-  }
+  list.replaceChildren(fragment);
 }
 
-function loadReadme() {
-  fetch("README.md", { cache: "no-store" })
-    .then(res => {
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      return res.text();
-    })
-    .then(md => renderReadme(md, true))
-    .catch(() => renderReadme(FALLBACK_README, false));
+document.getElementById("language-select").addEventListener("change", event => {
+  applyLanguage(event.target.value, true);
+});
+document.getElementById("theme-select").addEventListener("change", event => {
+  applyTheme(event.target.value, true);
+});
+
+const menuToggle = document.getElementById("menu-toggle");
+const navigationLinks = document.getElementById("nav-links");
+function closeNavigation() {
+  menuToggle.setAttribute("aria-expanded", "false");
+  menuToggle.setAttribute("aria-label", translations[currentLanguage].menuOpen);
+  navigationLinks.classList.remove("is-open");
 }
 
-/* ---------- hero console animation ---------- */
+menuToggle.addEventListener("click", () => {
+  const isOpen = menuToggle.getAttribute("aria-expanded") !== "true";
+  menuToggle.setAttribute("aria-expanded", String(isOpen));
+  menuToggle.setAttribute("aria-label", isOpen ? translations[currentLanguage].menuClose : translations[currentLanguage].menuOpen);
+  navigationLinks.classList.toggle("is-open", isOpen);
+});
+navigationLinks.querySelectorAll("a").forEach(link => link.addEventListener("click", closeNavigation));
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeNavigation();
+});
 
-const CONSOLE_LINES = [
-  ['<span class="c-dim">[AG CraftNode]</span> starting server: "My Survival"'],
-  ['<span class="c-dim">[AG CraftNode]</span> Java 21 runtime ready'],
-  ['<span class="c-dim">[AG CraftNode]</span> paper-1.21.4.jar <span class="c-gold">downloaded</span>'],
-  ['<span class="c-dim">[Server]</span> Starting minecraft server 1.21.4'],
-  ['<span class="c-dim">[Server]</span> Preparing level "world"'],
-  ['<span class="c-dim">[Server]</span> <span class="c-gold">Done (3.214s)!</span> For help, type "help"'],
-  ['<span class="c-dim">[Tunnel]</span> <span class="c-cyan">playit.gg → best-craft-42.playit.gg</span>'],
-  ['<span class="c-dim">[AG CraftNode]</span> online-mode: false — <span class="c-gold">cracked clients can join</span>'],
-];
-
-function animateConsole() {
-  const body = document.getElementById("console-body");
-  let i = 0;
-  function next() {
-    if (i < CONSOLE_LINES.length) {
-      body.insertAdjacentHTML("beforeend", CONSOLE_LINES[i] + "\n");
-      i++;
-      setTimeout(next, 550 + Math.random() * 450);
-    } else {
-      body.insertAdjacentHTML("beforeend", '<span class="c-cursor"></span>');
-    }
-  }
-  next();
-}
-
-loadReadme();
-animateConsole();
+applyTheme(currentTheme);
+applyLanguage(currentLanguage);

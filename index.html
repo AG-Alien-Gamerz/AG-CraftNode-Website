@@ -1,144 +1,239 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="ur" dir="rtl" data-theme="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AG CraftNode — Download | Run Your Own Minecraft Server</title>
-  <meta name="description" content="Download AG CraftNode — a local Minecraft server manager. Create, configure and run Minecraft servers from a desktop app. Supports cracked Minecraft.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101210">
+  <title>AG CraftNode — آپ کا PC، آپ کا Minecraft سرور</title>
+  <meta name="description" content="AG CraftNode کے ساتھ اپنے Windows PC پر Minecraft سرور بنائیں اور چلائیں۔" id="page-description">
   <link rel="icon" href="assets/icon.ico">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <header class="site-header">
+    <nav class="nav container" aria-label="مرکزی نیویگیشن">
+      <a class="brand" href="#overview" aria-label="AG CraftNode — صفحہ اول" data-i18n-aria="brandHome">
+        <img src="assets/icon.ico" alt="" width="38" height="38">
+        <span>AG <strong>CraftNode</strong></span>
+      </a>
 
-  <nav class="nav">
-    <a class="nav-brand" href="#top">
-      <img src="assets/icon.ico" alt="AG CraftNode logo" class="nav-logo">
-      <span>AG&nbsp;CraftNode</span>
-    </a>
-    <div class="nav-links">
-      <a href="#download">Download</a>
-      <a href="#features">Features</a>
-      <a href="#quickstart">Quick&nbsp;Start</a>
-      <a href="#project">Project</a>
-    </div>
-  </nav>
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="مینو کھولیں">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
 
-  <header class="hero" id="top">
-    <div class="hero-inner">
-      <div class="hero-copy">
-        <div class="badges">
-          <span class="badge badge-green">v0.0.1</span>
-          <span class="badge badge-cyan">Windows</span>
-          <span class="badge badge-gold">✔ Cracked Minecraft Supported</span>
-        </div>
-        <h1 class="title">AG <span class="title-accent">CraftNode</span></h1>
-        <p class="tagline">
-          Create, configure and run your <strong>own local Minecraft server</strong>
-          from a single desktop app — Java setup, plugins, tunnels and all.
-          Works with cracked Minecraft clients.
-        </p>
-
-        <div class="download-card" id="download">
-          <div class="download-card-head">
-            <img src="assets/icon.ico" alt="" class="dl-icon">
-            <div>
-              <div class="dl-name">AG CraftNode</div>
-              <div class="dl-meta">
-                <span class="chip">v0.0.1</span>
-                <span class="chip">Setup EXE</span>
-                <span class="chip">27 MB</span>
-                <span class="chip">Windows 10 / 11</span>
-              </div>
-            </div>
-          </div>
-          <a class="btn-download" href="https://github.com/AG-Pixel-creater/AG-CraftNode-Website/releases/download/v0.0.1/AG_Craft_NodeSetup.exe">
-            <span class="btn-download-label">Download AG CraftNode</span>
-            <span class="btn-download-sub">AG_Craft_NodeSetup.exe · v0.0.1 — free</span>
-          </a>
-          <p class="dl-note">
-            Run <code>AG_Craft_NodeSetup.exe</code> and the installer sets everything up.
-            Java runtimes, server JARs and tunnel tools are downloaded
-            <strong>automatically</strong> by the app on first run.
-          </p>
-          <p class="dl-note">
-            Prefer the Python source? Grab the
-            <a href="downloads/AG-CraftNode-v0.0.1-Windows.zip" download="AG-CraftNode-v0.0.1-Windows.zip">portable ZIP</a>
-            — needs <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">Python 3.8+</a>
-            and <code>pip install PyQt6</code>.
-          </p>
-        </div>
+      <div class="nav-links" id="nav-links">
+        <a href="#overview" data-i18n="navOverview">جائزہ</a>
+        <a href="#features" data-i18n="navFeatures">خصوصیات</a>
+        <a href="#how-it-works" data-i18n="navHow">طریقۂ کار</a>
+        <a href="#downloads" data-i18n="navDownloads">ڈاؤن لوڈ</a>
+        <a href="#faq" data-i18n="navFaq">سوالات</a>
       </div>
 
-      <div class="hero-console" aria-hidden="true">
-        <div class="console-titlebar">
-          <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
-          <span class="console-title">AG CraftNode — server console</span>
-        </div>
-        <pre class="console-body" id="console-body"></pre>
+      <div class="nav-actions">
+        <label class="sr-only" for="language-select" data-i18n="languageLabel">زبان</label>
+        <select class="nav-select" id="language-select" aria-label="زبان">
+          <option value="ur">اردو</option>
+          <option value="en">English</option>
+        </select>
+        <label class="sr-only" for="theme-select" data-i18n="themeLabel">تھیم</label>
+        <select class="nav-select theme-select" id="theme-select" aria-label="تھیم">
+          <option value="dark">تاریک</option>
+          <option value="light">روشن</option>
+          <option value="dark-legacy">تاریک کلاسک</option>
+          <option value="light-legacy">روشن کلاسک</option>
+        </select>
+        <a class="nav-download" href="#downloads">
+          <span data-i18n="navDownloadCta">ڈاؤن لوڈ</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v10m0 0 4-4m-4 4L6 8M3 14v3h14v-3"/></svg>
+        </a>
       </div>
-    </div>
+    </nav>
   </header>
 
   <main>
+    <section class="hero" id="overview" aria-labelledby="hero-title">
+      <div class="container hero-layout">
+        <div class="hero-copy">
+          <p class="release-announcement"><span class="release-pulse" aria-hidden="true"></span><span data-i18n="announcement">AG CraftNode v0.0.2 اب دستیاب ہے</span></p>
+          <h1 id="hero-title">AG <span>CraftNode</span></h1>
+          <p class="hero-slogan">
+            <span data-i18n="sloganFirst">آپ کا PC۔ آپ کا سرور۔</span><br>
+            <span class="slogan-accent" data-i18n="sloganSecond">آپ کی Minecraft دنیا۔</span>
+          </p>
+          <p class="hero-description" data-i18n="heroDescription">اپنے Windows PC پر ایک طاقتور ڈیسک ٹاپ ایپ سے Minecraft سرور بنائیں، ترتیب دیں اور منظم کریں۔</p>
 
-    <section class="section" id="features">
-      <div class="section-head">
-        <h2>Features</h2>
-        <p class="section-src" id="src-features"></p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="https://github.com/AG-Alien-Gamerz/AG-Home/releases/download/CraftNode_v0.0.2/AG_Craft_NodeSetup.exe">
+              <span data-i18n="downloadWindows">Windows کے لیے ڈاؤن لوڈ</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v10m0 0 4-4m-4 4L6 8M3 14v3h14v-3"/></svg>
+            </a>
+            <a class="button button-quiet" href="#features" data-i18n="exploreFeatures">خصوصیات دیکھیں</a>
+          </div>
+
+          <ul class="hero-facts" aria-label="ریلیز کی تفصیلات" data-i18n-aria="releaseFacts">
+            <li><span class="fact-value" dir="ltr">v0.0.2</span><span data-i18n="latestRelease">تازہ ترین ریلیز</span></li>
+            <li><span class="fact-value" dir="ltr">Windows 10 / 11</span><span data-i18n="supportedPlatform">معاون پلیٹ فارم</span></li>
+            <li><span class="fact-value" dir="ltr">.EXE</span><span data-i18n="installerType">انسٹالر</span></li>
+          </ul>
+        </div>
+
+        <figure class="hero-art">
+          <img src="assets/voxel-landscape.png" alt="غروبِ آفتاب میں بلاکس سے بنی Minecraft طرز کی وادی" data-i18n-alt="landscapeAlt">
+          <div class="art-shade"></div>
+          <figcaption class="art-caption">
+            <img src="assets/icon.ico" alt="" width="44" height="44">
+            <span><strong>AG CraftNode</strong><small data-i18n="artCaption">آپ کی دنیا، آپ کے کمپیوٹر پر</small></span>
+            <span class="caption-mark" aria-hidden="true">✦</span>
+          </figcaption>
+          <span class="art-tag" data-i18n="artTag">آپ کا اپنا مقامی سرور</span>
+        </figure>
       </div>
-      <div class="feature-grid" id="features-grid"></div>
     </section>
 
-    <section class="section section-alt" id="quickstart">
-      <div class="section-head">
-        <h2>Quick Start</h2>
-        <p class="section-src" id="src-runlocally"></p>
+    <section class="section container" id="features" aria-labelledby="features-title">
+      <header class="section-heading">
+        <p class="eyebrow" data-i18n="featuresEyebrow">طاقتور، مگر آسان</p>
+        <h2 id="features-title" data-i18n="featuresTitle">آپ کے سرور کے لیے سب کچھ</h2>
+        <p data-i18n="featuresIntro">اپنے مقامی Minecraft سرور کا سیٹ اپ اور روزمرہ انتظام ایک جگہ سے کریں۔</p>
+      </header>
+
+      <div class="feature-grid">
+        <article class="feature feature-primary">
+          <div class="feature-topline"><span class="feature-number">01</span><span data-i18n="featureCategoryServer">سرور مینجمنٹ</span></div>
+          <svg class="feature-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 7.5h20v7H6zM6 17.5h20v7H6zM10 11h.01M10 21h.01M15 11h7M15 21h7"/></svg>
+          <h3 data-i18n="featureServersTitle">متعدد سرورز، ایک جگہ</h3>
+          <p data-i18n="featureServersText">کئی مقامی Minecraft سرور بنائیں اور انہیں ایک ہی ایپ سے منظم کریں۔</p>
+        </article>
+        <article class="feature">
+          <div class="feature-topline"><span class="feature-number">02</span><span data-i18n="featureCategoryRuntime">رن ٹائم</span></div>
+          <svg class="feature-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M12 5c-1 5 5 5 4 10-1 4-5 5-4 12M20 5c-1 5 5 5 4 10-1 4-5 5-4 12M7 10h18M7 22h18"/></svg>
+          <h3 data-i18n="featureJavaTitle">Java خودکار طور پر</h3>
+          <p data-i18n="featureJavaText">ایپ پہلی بار چلنے پر درکار Java رن ٹائم ڈاؤن لوڈ کرتی ہے۔</p>
+        </article>
+        <article class="feature">
+          <div class="feature-topline"><span class="feature-number">03</span><span data-i18n="featureCategoryControl">کنٹرول</span></div>
+          <svg class="feature-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M12 8v16l13-8-13-8ZM6 8v16"/></svg>
+          <h3 data-i18n="featureControlsTitle">سادہ سرور کنٹرول</h3>
+          <p data-i18n="featureControlsText">سرور شروع کریں، روکیں اور اس کی موجودہ حالت دیکھیں۔</p>
+        </article>
+        <article class="feature">
+          <div class="feature-topline"><span class="feature-number">04</span><span data-i18n="featureCategoryConsole">نگرانی</span></div>
+          <svg class="feature-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="m8 11 5 5-5 5M16 21h8M5 5h22v22H5z"/></svg>
+          <h3 data-i18n="featureConsoleTitle">کنسول اور اسٹیٹس</h3>
+          <p data-i18n="featureConsoleText">سرور کے چلنے کی حالت مانیٹر کریں اور کنسول آؤٹ پٹ دیکھیں۔</p>
+        </article>
+        <article class="feature">
+          <div class="feature-topline"><span class="feature-number">05</span><span data-i18n="featureCategoryTools">ٹولز</span></div>
+          <svg class="feature-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M18 7a7 7 0 0 0-8.8 8.8L5 20l7 7 4.2-4.2A7 7 0 0 0 25 14l-4 4-5-5 4-4a7 7 0 0 0-2-.1Z"/></svg>
+          <h3 data-i18n="featurePluginsTitle">Plugins اور tunnels</h3>
+          <p data-i18n="featurePluginsText">Plugins، server settings اور supported tunnel سیٹ اپ سنبھالیں۔</p>
+        </article>
+        <article class="feature">
+          <div class="feature-topline"><span class="feature-number">06</span><span data-i18n="featureCategoryInterface">انٹرفیس</span></div>
+          <svg class="feature-icon" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="22" height="20" rx="2"/><path d="M5 12h22M10 9h.01M14 9h.01M11 18h10"/></svg>
+          <h3 data-i18n="featureUiTitle">آپ کے انداز کا UI</h3>
+          <p data-i18n="featureUiText">ایک واضح، تھیم والے ڈیسک ٹاپ انٹرفیس سے اپنے سرورز چلائیں۔</p>
+        </article>
       </div>
-      <ol class="steps">
-        <li>
-          <span class="step-num">1</span>
-          <div><strong>Download</strong> <code>AG_Craft_NodeSetup.exe</code> above and <strong>run the installer</strong>.</div>
-        </li>
-        <li>
-          <span class="step-num">2</span>
-          <div>Launch AG CraftNode and create a server — pick a version, and CraftNode fetches the JAR + Java for you.</div>
-        </li>
-        <li>
-          <span class="step-num">3</span>
-          <div>Click <strong>Start</strong>, share your address (LAN or tunnel), and play — cracked clients welcome.</div>
-        </li>
-      </ol>
-      <div id="runlocally-content" class="run-block"></div>
     </section>
 
-    <section class="section" id="project">
-      <div class="section-head">
-        <h2>Project Structure</h2>
-        <p class="section-src" id="src-projectstructure"></p>
+    <section class="section section-muted" id="how-it-works" aria-labelledby="how-title">
+      <div class="container">
+        <header class="section-heading">
+          <p class="eyebrow" data-i18n="howEyebrow">چند آسان مراحل</p>
+          <h2 id="how-title" data-i18n="howTitle">اپنا سرور چلانا شروع کریں</h2>
+        </header>
+        <ol class="steps">
+          <li><span class="step-number">01</span><div><h3 data-i18n="stepOneTitle">AG CraftNode ڈاؤن لوڈ کریں</h3><p data-i18n="stepOneText">Windows انسٹالر اپنے کمپیوٹر پر حاصل کریں۔</p></div></li>
+          <li><span class="step-number">02</span><div><h3 data-i18n="stepTwoTitle">Windows پر انسٹال کریں</h3><p data-i18n="stepTwoText">انسٹالر چلائیں اور ایپ کھولیں۔</p></div></li>
+          <li><span class="step-number">03</span><div><h3 data-i18n="stepThreeTitle">سرور ترتیب دیں</h3><p data-i18n="stepThreeText">ایپ میں سرور بنائیں اور دستیاب settings منتخب کریں۔</p></div></li>
+          <li><span class="step-number">04</span><div><h3 data-i18n="stepFourTitle">چلائیں اور کھیلیں</h3><p data-i18n="stepFourText">سرور شروع کریں؛ کھیلتے وقت آپ کا PC آن رہنا چاہیے۔</p></div></li>
+        </ol>
       </div>
-      <div class="project-panel" id="projectstructure-content"></div>
     </section>
 
-    <section class="section section-alt" id="notes">
-      <div class="section-head">
-        <h2>Notes</h2>
-        <p class="section-src" id="src-notes"></p>
-      </div>
-      <ul class="notes-list" id="notes-content"></ul>
+    <section class="section container" id="downloads" aria-labelledby="downloads-title">
+      <header class="section-heading">
+        <p class="eyebrow" data-i18n="downloadEyebrow">AG CraftNode v0.0.2</p>
+        <h2 id="downloads-title" data-i18n="downloadsTitle">ڈاؤن لوڈ سینٹر</h2>
+        <p data-i18n="downloadsIntro">اپنے Windows PC کے لیے تازہ ترین ریلیز حاصل کریں۔</p>
+      </header>
+
+      <article class="latest-release">
+        <div class="release-copy">
+          <span class="release-kicker"><span class="release-pulse" aria-hidden="true"></span><span data-i18n="latestRelease">تازہ ترین ریلیز</span></span>
+          <h3><span data-i18n="productName">AG CraftNode</span> <bdi dir="ltr">v0.0.2</bdi></h3>
+          <p data-i18n="releaseSummary">اپنے کمپیوٹر پر مقامی Minecraft سرور بنائیں، ترتیب دیں اور چلائیں۔</p>
+          <dl class="release-details">
+            <div><dt data-i18n="platformLabel">پلیٹ فارم</dt><dd dir="ltr">Windows 10 / 11</dd></div>
+            <div><dt data-i18n="packageLabel">پیکیج</dt><dd data-i18n="installerType">انسٹالر</dd></div>
+            <div><dt data-i18n="filenameLabel">فائل</dt><dd dir="ltr">AG_Craft_NodeSetup.exe</dd></div>
+          </dl>
+        </div>
+        <a class="button button-primary release-download" href="https://github.com/AG-Alien-Gamerz/AG-Home/releases/download/CraftNode_v0.0.2/AG_Craft_NodeSetup.exe">
+          <span data-i18n="downloadWindows">Windows کے لیے ڈاؤن لوڈ</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v10m0 0 4-4m-4 4L6 8M3 14v3h14v-3"/></svg>
+        </a>
+      </article>
+
+      <details class="release-archive">
+        <summary><span data-i18n="previousReleases">پچھلی ریلیز</span><span class="archive-version" dir="ltr">v0.0.1</span></summary>
+        <div class="archive-row">
+          <span><strong dir="ltr">v0.0.1</strong><small dir="ltr">AG_Craft_NodeSetup.exe</small></span>
+          <a href="https://github.com/AG-Alien-Gamerz/AG-Home/releases/download/CraftNode_v0.0.1/AG_Craft_NodeSetup.exe" class="archive-download">
+            <span data-i18n="downloadRelease">ریلیز ڈاؤن لوڈ کریں</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v10m0 0 4-4m-4 4L6 8M3 14v3h14v-3"/></svg>
+          </a>
+        </div>
+      </details>
     </section>
 
+    <section class="section section-muted" id="requirements" aria-labelledby="requirements-title">
+      <div class="container">
+        <header class="section-heading">
+          <p class="eyebrow" data-i18n="requirementsEyebrow">ضروری معلومات</p>
+          <h2 id="requirements-title" data-i18n="requirementsTitle">سسٹم کی ضروریات</h2>
+        </header>
+        <div class="requirements">
+          <div><span class="requirement-label" data-i18n="osLabel">آپریٹنگ سسٹم</span><strong dir="ltr">Windows 10 / 11</strong></div>
+          <div><span class="requirement-label" data-i18n="javaLabel">Java</span><strong data-i18n="javaRequirement">ایپ خودکار طور پر سنبھالتی ہے</strong></div>
+          <div><span class="requirement-label" data-i18n="networkLabel">نیٹ ورک</span><strong data-i18n="networkRequirement">آن لائن ڈاؤن لوڈ اور سرور کنکشن کے لیے</strong></div>
+        </div>
+        <p class="requirements-note" data-i18n="requirementsNote">CPU، میموری اور اسٹوریج کی کم از کم تفصیلات شائع نہیں کی گئیں۔</p>
+      </div>
+    </section>
+
+    <section class="section container" id="faq" aria-labelledby="faq-title">
+      <header class="section-heading">
+        <p class="eyebrow" data-i18n="faqEyebrow">مدد</p>
+        <h2 id="faq-title" data-i18n="faqTitle">اکثر پوچھے جانے والے سوالات</h2>
+      </header>
+      <div class="faq-list" id="faq-list"></div>
+    </section>
+
+    <section class="final-cta container" aria-labelledby="final-title">
+      <img src="assets/voxel-landscape.png" alt="" aria-hidden="true">
+      <div class="final-cta-content">
+        <p class="eyebrow" data-i18n="finalEyebrow">اگلی دنیا آپ کی منتظر ہے</p>
+        <h2 id="final-title" data-i18n="finalTitle">آپ کا Minecraft سرور، آپ کے اپنے PC پر۔</h2>
+        <p data-i18n="finalText">AG CraftNode v0.0.2 کے ساتھ اپنا مقامی سرور شروع کریں۔</p>
+      </div>
+      <a class="button button-primary" href="https://github.com/AG-Alien-Gamerz/AG-Home/releases/download/CraftNode_v0.0.2/AG_Craft_NodeSetup.exe">
+        <span data-i18n="downloadLatest">AG CraftNode v0.0.2 ڈاؤن لوڈ کریں</span>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v10m0 0 4-4m-4 4L6 8M3 14v3h14v-3"/></svg>
+      </a>
+    </section>
   </main>
 
-  <footer class="footer">
-    <img src="assets/icon.ico" alt="" class="footer-logo">
-    <p>
-      <strong>AG CraftNode</strong> <span class="footer-version">v0.0.1</span> — local Minecraft server manager.
-      Not affiliated with Mojang or Microsoft.
-    </p>
-    <p class="fetch-status" id="fetch-status">Reading README.md…</p>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="brand footer-brand" href="#overview">
+        <img src="assets/icon.ico" alt="" width="32" height="32">
+        <span>AG <strong>CraftNode</strong></span>
+      </a>
+      <p data-i18n="footerNote">AG CraftNode، مقامی Minecraft سرور مینیجر۔ Mojang یا Microsoft سے وابستہ نہیں۔</p>
+      <a href="https://github.com/AG-Alien-Gamerz/AG-Home" target="_blank" rel="noopener noreferrer" data-i18n="githubLink">GitHub پر مزید</a>
+    </div>
   </footer>
 
   <script src="script.js"></script>
